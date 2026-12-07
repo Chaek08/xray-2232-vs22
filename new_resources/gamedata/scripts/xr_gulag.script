@@ -431,13 +431,13 @@ function fract:set_relation (relation, object)
 end
 
 function fract:set_goodwill (goodwill, object)
-	for k,v in pairs(self.Object) do
+	for k,v in self.Object do
 		v:set_community_goodwill (goodwill, object)
 	end
 end
 
 function fract:get_member ()
-	for k,v in pairs(self.Object) do
+	for k,v in self.Object do
 	    if v:alive () == true then
 	       return v
 	    end
@@ -486,11 +486,11 @@ function setGulagEnemy(name, victim)
 --		h.draftsman = victim
 --		h.impulse = 0
 --		h.type = hit.wound
---		for k,v in pairs(xr_gulag.fraction[name].Object) do
+--		for k,v in xr_gulag.fraction[name].Object do
 --			h.direction = v:direction()
 --			v:hit(h)								
 --		end
-		for k,v in pairs(xr_gulag.fraction[name].Object) do
+		for k,v in xr_gulag.fraction[name].Object do
 			v:set_relation(game_object.enemy, victim)
 		end
 	end

@@ -8,20 +8,20 @@ function prefetch_sounds()
 
 	prefetch("news_manager") 
 	
-	for k,v in pairs(sound_theme.ph_snd_themes) do
+	for k,v in sound_theme.ph_snd_themes do
 --		printf("prefetch [%s]", tostring(k))
-		for kk,vv in pairs(v) do
+		for kk,vv in v do
 --			printf("file [%s]", tostring(vv))
 			level.prefetch_sound(vv)
 		end
 	end
 
 	printf("Prefetching stalker sounds")
-	for t,p in pairs(sound_theme.theme) do
-		for k,v in pairs(p) do
+	for t,p in sound_theme.theme do
+		for k,v in p do
 			local name = tostring(k)
 			if v.types then
-				for kk,vv in pairs(v.types) do
+				for kk,vv in v.types do
 					prefetch_section(sound_theme.snd_ini, name.."_"..tostring(kk))
 				end
 			else

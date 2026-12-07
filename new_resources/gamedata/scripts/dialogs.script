@@ -191,7 +191,7 @@ end
 -----------------------------------------------------------------------------------
 -- TRADE
 -----------------------------------------------------------------------------------
---' Инициализация торговли
+--'                       
 function trade_init(seller, buyer)
 	db.storage[seller:id()].meet.begin_wait_to_see.begin = time_global()/1000
 	xr_position.setPosition(db.storage[seller:id()].meet.Seller, 
@@ -223,23 +223,23 @@ function helper_init(first_speaker, second_speaker)
 	end
 end
 -------------------
---' Прекондишн на медикит
+--'                      
 function is_medikit_present (player, helper) 
     return helper:object ("medkit") ~= nil
 end
 -------------------
---' Прекондишн на медикит
+--'                      
 function is_medikit_no_present (helper, player) 
     return helper:object ("medkit") == nil
 end
 -------------------
---' Передача медикита халявная
+--'                           
 function drop_medikit (helper, player)
 	local obj = helper:object("medkit")
 	dialogs.relocate_item(helper, obj, "in")   
 end
 -------------------
---' Продажа медикита
+--'                 
 function sell_medikit (helper, player)
     if player:money () < 300 then return end
     local obj = helper:object("medkit")
@@ -247,7 +247,7 @@ function sell_medikit (helper, player)
     dialogs.relocate_money(helper, 300, "out")   
 end
 -------------------
---' Имеется ли лишнее оружие
+--'                         
 function have_extra_weapon (player, helper)
     printf ("have_extra_weapon")
     local count = helper:object_count () 
@@ -266,7 +266,7 @@ function no_have_extra_weapon (player, helper)
     return not this.have_extra_weapon (helper, player)
 end    
 -------------------
---' Хорошо ли персонаж себя чувствует
+--'                                  
 function is_health_good (helper, player)
     printf ("is_health_good")
     return player.health >= 0.9 
@@ -368,7 +368,7 @@ function companion_will_follow(npc, actor)
 	printf("_bp: dialogs: companion_will_follow: npc='%s', actor='%s'",
 		npc:name(), actor:name())
 	--if is_companion(npc, actor) then
-		-- Уже компаньен, больше не соглашаться
+		--              ,                      
 	--	return false
 	--end
 	local st = db.storage[npc:id()]

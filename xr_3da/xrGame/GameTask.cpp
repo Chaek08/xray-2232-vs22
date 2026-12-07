@@ -25,6 +25,7 @@ u16					storyId2GameId	(ALife::_STORY_ID);
 
 using namespace luabind;
 
+/*
 ALife::_STORY_ID	story_id	(LPCSTR story_id)
 {
 	int res=
@@ -40,6 +41,53 @@ ALife::_STORY_ID	story_id	(LPCSTR story_id)
 		)
 	);
 	return ALife::_STORY_ID(res);
+}
+*/
+
+ALife::_STORY_ID hype_story_id(LPCSTR story_id)
+{
+	if (!story_id)
+	{
+		return ALife::_STORY_ID(65535);
+	}
+
+	string_path gameLtxPath;
+	FS.update_path(gameLtxPath, "$game_config$", "game.ltx");
+
+	CInifile gameLtx(gameLtxPath);
+
+	if (!gameLtx.section_exist("story_ids"))
+	{
+		return ALife::_STORY_ID(65535);
+	}
+
+	CInifile::Sect& S = gameLtx.r_section("story_ids");
+
+	for (CInifile::SectIt it = S.begin(); it != S.end(); ++it)
+	{
+		LPCSTR key = it->first.c_str();
+		LPCSTR value = it->second.c_str();
+
+		string_path cleanValue;
+		strcpy(cleanValue, value);
+
+		u32 len = xr_strlen(cleanValue);
+
+		if (len >= 2 && cleanValue[0] == '"' && cleanValue[len - 1] == '"')
+		{
+			cleanValue[len - 1] = 0;
+			strcpy(cleanValue, cleanValue + 1);
+		}
+
+		if (!xr_strcmp(cleanValue, story_id))
+		{
+			u32 result = atoi(key);
+			Msg("Found story id: %s = %u", story_id, result);
+			return ALife::_STORY_ID(result);
+		}
+	}
+
+	return ALife::_STORY_ID(65535);
 }
 
 u16 storyId2GameId	(ALife::_STORY_ID id)
@@ -125,7 +173,7 @@ void CGameTask::Load(const TASK_ID& id)
 		objective.object_id				= u16(-1);
 		objective.map_hint				= g_gameTaskXml.ReadAttrib(l_root, "map_location_type", 0, "hint", NULL);
 		if(object_story_id){
-			ALife::_STORY_ID _sid		= story_id(object_story_id);
+			ALife::_STORY_ID _sid		= hype_story_id(object_story_id);
 			objective.object_id			= storyId2GameId(_sid);
 		}
 

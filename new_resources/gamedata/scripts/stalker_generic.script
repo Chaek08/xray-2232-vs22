@@ -7,10 +7,10 @@ function set_npc_info(npc, ini, scheme, section)
 	local in_info	= get_infos_from_data(npc, utils.cfg_get_string(ini, section, "in", npc, false, ""))
 	local out_info	= get_infos_from_data(npc, utils.cfg_get_string(ini, section, "out", npc, false, ""))
 
-	for k,v in pairs(in_info) do
+	for k,v in ipairs(in_info) do
 		npc:give_info_portion(v)
 	end
-	for k,v in pairs(out_info) do
+	for k,v in ipairs(out_info) do
 		npc:disable_info_portion(v)
 	end
 end
@@ -33,7 +33,7 @@ end
 ----------------------------------------------------------------------------------------------------------------------
 -- STALKER IGNORE MONSTER THRESHOLD
 ----------------------------------------------------------------------------------------------------------------------
--- Вызывается на переключении на новую секцию. Производит вычитывание настроек из текущей секции.
+--                                           .                                                  .
 function reset_threshold(npc, scheme, st, section)
 	local threshold_section
 	if scheme == nil or scheme == "nil" then
@@ -63,7 +63,7 @@ end
 ----------------------------------------------------------------------------------------------------------------------
 -- STALKER MAP SHOW
 ----------------------------------------------------------------------------------------------------------------------
--- Вызывается на переключении на новую секцию. Производит вычитывание настроек из текущей секции.
+--                                           .                                                  .
 function reset_show_spot(npc, scheme, st, section)
 	local spot_section
 	if scheme == nil or scheme == "nil" then
@@ -90,10 +90,10 @@ function reset_show_spot(npc, scheme, st, section)
 
 	if obj then
 		if spot == "false" then
-			-- прячем
+			--       
 			obj:visible_for_map(false)
 		else
-			-- ставим
+			--       
 			obj:visible_for_map(true)
 		end
 	end

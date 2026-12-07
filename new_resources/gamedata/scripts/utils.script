@@ -2,6 +2,9 @@
 --[[
 ОПИСАНИЕ ФУНКЦИЙ
 
+-- Крешнуть игру (после вывода сообщения об ошибке в лог)
+function abort(fmt, ...)
+
 -- Выводит отладочное сообщение в лог, если скрипт активен (активный скрипт выбирается с помощью
 -- переменной debug_info.trace_script). 
 function trace(script_name, fmt, ...)
@@ -340,8 +343,6 @@ function path_parse_waypoints(pathname)
 end
 
 function path_parse_waypoints_from_arglist(pathname, num_points, ...)
-	local arg = {...}
-	
 	if not pathname then
 		return nil
 	end
@@ -354,11 +355,11 @@ function path_parse_waypoints_from_arglist(pathname, num_points, ...)
 	end
 
 	local rslt = {}
-
+	local args = {...}
 	local cur_arg
 	local fl
 	for pt = 0, cnt-1 do
-		cur_arg = arg[pt + 1]
+		cur_arg = args[pt + 1]
 		if not cur_arg then
 			abort("script error [1] while processing point %d of path '%s'", pt, pathname)
 		end
@@ -375,9 +376,10 @@ end
 
 function action2(obj,...)
 	local act = entity_action()
+	local args = {...}
 	local i = 1
 	while true do
-		if (arg[i] ~= nil) then
+		if (args[i] ~= nil) then
 			act:set_action(arg[i])
 		else
 			break

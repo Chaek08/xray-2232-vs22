@@ -42,11 +42,6 @@ local monster_classes
 ----------------------------------------------------------------------------------------------------------------------
 -- Разные полезные функции
 ----------------------------------------------------------------------------------------------------------------------
-if (version.isLua51) then
-	loadstring("printf = function (fmt,...) log(string.format(fmt,...))	end")()
-else
-	printf = function (fmt,...) log(string.format(fmt,unpack(arg))) end
-end
 
 -- парсит строку вида "ааа, ббб, ввв..." в таблицу { "ааа", "ббб", "ввв", ... }
 -- Чугай
@@ -89,50 +84,23 @@ function r_num( spawn_ini, section, line, default )
 	end
 end
 
--- r_nums
--- если default-ов больше, чем значений в ini, то забить недостающие последним значением из ini
-local unpack = table.unpack or unpack
+function r_nums( spawn_ini, section, line, def1, def2 )
+	if spawn_ini:line_exist( section, line ) then
+		-- если default-ов больше, чем значений в ini, то забить недостающие последним значением из ini
+		local t = parse_nums( spawn_ini:r_string( section, line ) )
+		local n = table.getn( t )
 
-function r_nums( spawn_ini, section, line, ... )
-    local defaults = {...}
-    local defaults_n = select('#', ...)
-
-    if spawn_ini:line_exist( section, line ) then
-        -- прочитали строку из ini
-        local t = parse_nums( spawn_ini:r_string( section, line ) )
-        local n = #t
-
-        -- если ini-строка пуста
-        if n == 0 then
-            -- если дефолтов нет, вернуть nil (как и раньше)
-            if defaults_n == 0 then
-                return
-            end
-            -- если есть дефолты, вернуть их
-            return unpack(defaults, 1, defaults_n)
-        end
-
-        -- если дефолты не переданы, просто вернуть, что есть в ini
-        if defaults_n == 0 then
-            return unpack(t, 1, n)
-        end
-
-        -- если default-ов больше, чем значений в ini,
-        -- то забить недостающие последним значением из ini
-        while #t < defaults_n do
-            table.insert( t, t[n] )
-        end
-
-        return unpack(t, 1, defaults_n)
-    else
-        -- строки в ini нет
-        if defaults_n == 0 then
-            return
-        end
-        return unpack(defaults, 1, defaults_n)
-    end
+		if n == 0 then
+			return def1, def2
+		elseif n == 1 then
+			return t[1], def2
+		else
+			return t[1], t[2]
+		end
+	else
+		return def1, def2
+	end
 end
-
 
 ----------------------------------------------------------------------------------------------------------------------
 -- Класс "se_smart_terrain". Обеспечивает поддержку smart terrain в ОФЛАЙНЕ.
@@ -170,7 +138,7 @@ end
 function se_smart_terrain:print()
 	printf( "NPCs:" )
 	if self.npcs then
-		for id, v in pairs(self.npcs) do
+		for id, v in pairs( self.npcs) do
 			printf( "    %d", id )
 		end
 	end
@@ -191,13 +159,13 @@ function se_smart_terrain:STATE_Write( packet )
 	-- список npc
 	n = 0
 	if self.npcs then
-		for id, v in pairs(self.npcs) do
+		for id, v in pairs( self.npcs) do
 			n = n + 1
 		end
 
 		packet:w_u8( n )
 
-		for id, v in pairs(self.npcs) do
+		for id, v in pairs( self.npcs) do
 			packet:w_u16  ( id )
 			packet:w_u8   ( v.group )
 			packet:w_u8   ( v.squad )
@@ -226,7 +194,7 @@ function se_smart_terrain:STATE_Write( packet )
 
 			print_table( self.Job )
 
-			for i, v in ipairs(self.Job) do
+			for i, v in pairs(self.Job) do
 				packet:w_u32( v )
 --				printf( "job i=%d", i )
 			end
@@ -428,7 +396,7 @@ function cl_smart_terrain:__init( se_obj )
 
 		-- восстановить параметры должностей, которые требуют сохранения
 		if se_obj.Job then
-			for i, v in pairs(se_obj.Job) do
+			for i, v in ipairs(se_obj.Job) do
 				if v > 0 then
 					self.gulag.Job[i].begin = v
 				end
@@ -467,7 +435,7 @@ function cl_smart_terrain:save()
 		end
 
 		-- запомнить сохраняемые параметры работ
-		for i, v in pairs(self.gulag.Job) do
+		for i, v in ipairs(self.gulag.Job) do
 			table.insert( o.Job, v.begin or 0 )
 
 			-- для npc, занятого на этой работе, запомнить номер работы
@@ -736,31 +704,37 @@ function create_gulag( self )
 end
 
 -- всех освободить, убить гулаг
-function remove_gulag( self )
-	o = true
-	-- освободить всех, кто ещё жив в гулаге
-	for id, v in pairs(self.gulag.Object) do
-		o = free_npc( self, id ) and o
-	end
+function remove_gulag(self)
+    local ids = {}
+    local all_freed = true
 
-	-- если все успешно освобождены, то можно уничтожать гулаг
-	if o then
-		if self.gparams.idle_max > 0 then
-			self.idle_end = game.CTime()
-			self.idle_end:setHMSms( 0, 0, 0, math.random( self.gparams.idle_min * h2ms, self.gparams.idle_max * h2ms ) )
-			self.idle_end:add( game.get_game_time() )
-		else
-			self.idle_end = nil
-		end
+    for id, v in pairs(self.gulag.Object) do
+        table.insert(ids, id)
+    end
 
-		self:destroyGulag()
+    for _, id in ipairs(ids) do
+        if not free_npc(self, id) then
+            all_freed = false
+        end
+    end
 
-		printf( "[smart_terrain %s] removing gulag type=%s", self:name(), self.gparams.type )
+    if all_freed then
+        if self.gparams.idle_max > 0 then
+            self.idle_end = game.CTime()
+            self.idle_end:setHMSms(0, 0, 0, math.random(self.gparams.idle_min * h2ms, self.gparams.idle_max * h2ms))
+            self.idle_end:add(game.get_game_time())
+        else
+            self.idle_end = nil
+        end
 
-		self.gulag    = nil
-		self.gulagN   = nil
-		self.gparams  = nil
-	end
+        self:destroyGulag()
+
+        printf("[smart_terrain %s] removing gulag type=%s", self:name(), self.gparams.type)
+
+        self.gulag = nil
+        self.gulagN = nil
+        self.gparams = nil
+    end
 end
 
 -- обработка входа существа в smart terrain
@@ -825,14 +799,24 @@ function update( self )
 
 				-- проверять, не собрался ли кто-то к этому времени уже уходить
 				sn = 0
+
+				local ids = {}
+
 				for id, v in pairs(self.gulag.Object) do
-					if self.npcs[id].stay_end < game.get_game_time() then
-						-- попытка освободить npc. если неудачно, то он всё ещё числится
-						if not free_npc( self, id ) then
+					table.insert(ids, id)
+				end
+
+				for _, id in ipairs(ids) do
+					local npc = self.npcs[id]
+
+					if npc then
+						if npc.stay_end < game.get_game_time() then
+							if not free_npc(self, id) then
+								sn = sn + 1
+							end
+						else
 							sn = sn + 1
 						end
-					else
-						sn = sn + 1
 					end
 				end
 
