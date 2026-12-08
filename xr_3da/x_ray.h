@@ -52,6 +52,8 @@ public:
 							~CApplication	( );
 
 	virtual void			OnFrame			( );
+
+	void					StartupFont();
 };
 
 extern ENGINE_API	CApplication*	pApp;

@@ -18,7 +18,6 @@
 #include "resource.h"
 #include "LightAnimLibrary.h"
 #include "ispatial.h"
-#include "CopyProtection.h"
 #include "Text_Console.h"
 #include <process.h>
 //---------------------------------------------------------------------
@@ -405,8 +404,8 @@ CApplication::CApplication()
 	Level_Scan					( );
 
 	// Font
-	pFontSystem					= xr_new<CGameFont>	("startup_font",CGameFont::fsGradient|CGameFont::fsDeviceIndependent);
-	Device.seqRender.Add		( pFontSystem, REG_PRIORITY_LOW-1000 );
+	pFontSystem					= NULL;
+	StartupFont					();
 
 	// Register us
 	Device.seqFrame.Add			(this, REG_PRIORITY_HIGH+1000);
@@ -489,6 +488,7 @@ void CApplication::LoadBegin	()
 {
 	ll_dwReference++;
 	if (1==ll_dwReference)	{
+		StartupFont			();
 		phase_timer.Start	();
 		::Sound->set_master_volume (0.f);
 		ll_hGeom.create		(FVF::F_TL, RCache.Vertex.Buffer(), RCache.QuadIB);
@@ -701,4 +701,13 @@ void doBenchmark()
 		execUserScript();
 		Startup	 				();
 	}
+}
+
+void CApplication::StartupFont()
+{
+	Device.seqRender.Remove(pFontSystem);
+	xr_delete(pFontSystem);
+
+	pFontSystem = xr_new<CGameFont>("startup_font", CGameFont::fsGradient | CGameFont::fsDeviceIndependent);
+	Device.seqRender.Add(pFontSystem, REG_PRIORITY_LOW - 1000);
 }
