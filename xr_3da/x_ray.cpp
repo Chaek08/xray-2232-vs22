@@ -58,7 +58,6 @@ void InitEngine		()
 	Engine.Initialize			( );
 	while (!g_bIntroFinished)	Sleep	(100);
 	Device.Initialize			( );
-	CheckCopyProtection			( );
 }
 
 void InitSettings	()
@@ -195,7 +194,6 @@ void Startup					( )
 	logoWindow					= NULL;
 
 	// Main cycle
-	CheckCopyProtection			( );
 	Device.Run					( );
 
 	// Destroy APP
@@ -497,7 +495,6 @@ void CApplication::LoadBegin	()
 		ll_hLogo1.create	("font","ui\\ui_logo");
 		ll_hLogo2.create	("font","ui\\ui_logo_nv");
 		ll_hLogo			= ll_hLogo2;
-		CheckCopyProtection	();
 	}
 }
 
@@ -551,7 +548,6 @@ void CApplication::LoadTitle	(char *S, char *S2)
 	}
 
 	Device.End					();
-	CheckCopyProtection			();
 }
 
 void CApplication::LoadSwitch	()
@@ -615,7 +611,6 @@ void CApplication::Level_Set(u32 L)
 	if (L>=Levels.size())	return;
 	Level_Current = L;
 	FS.get_path	("$level$")->_set	(Levels[L].folder);
-	CheckCopyProtection		();
 }
 
 int CApplication::Level_ID(LPCSTR name)
